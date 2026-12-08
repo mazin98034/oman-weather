@@ -72,6 +72,25 @@ public class WeatherWidget extends AppWidgetProvider {
       v.setTextViewText(R.id.temp, t(p.getFloat("temp", 0), f) + "°");
       v.setTextViewText(R.id.desc, cd[1]);
       v.setTextViewText(R.id.range, "↑" + t(p.getFloat("hi", 0), f) + "°  ↓" + t(p.getFloat("lo", 0), f) + "°");
+      v.setTextViewText(R.id.feels, (ar ? "المحسوسة " : "Feels ") + t(p.getFloat("feels", p.getFloat("temp", 0)), f) + "°");
+      String[] hs = p.getString("hours", "").split(";");
+      for (int i = 0; i < 5; i++) {
+        int idT = c.getResources().getIdentifier("hr" + (i + 1), "id", c.getPackageName());
+        int idE = c.getResources().getIdentifier("he" + (i + 1), "id", c.getPackageName());
+        int idV = c.getResources().getIdentifier("ht" + (i + 1), "id", c.getPackageName());
+        if (i < hs.length && hs[i].contains("|")) {
+          String[] q = hs[i].split("\\|");
+          int hr = Integer.parseInt(q[0]);
+          String[] c2 = cond(Integer.parseInt(q[1]), "1".equals(q[2]), ar);
+          v.setTextViewText(idT, (hr % 12 == 0 ? 12 : hr % 12) + (ar ? (hr < 12 ? "ص" : "م") : (hr < 12 ? "AM" : "PM")));
+          v.setTextViewText(idE, c2[0]);
+          v.setTextViewText(idV, t(Float.parseFloat(q[3]), f) + "°");
+        } else {
+          v.setTextViewText(idT, "");
+          v.setTextViewText(idE, "");
+          v.setTextViewText(idV, "");
+        }
+      }
       v.setTextViewText(R.id.upd, p.getString("upd", ""));
       v.setInt(R.id.root, "setBackgroundResource",
           cd[2].equals("rain") ? R.drawable.widget_rain : (day ? R.drawable.widget_day : R.drawable.widget_night));
