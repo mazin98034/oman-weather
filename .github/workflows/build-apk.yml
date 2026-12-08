@@ -40,6 +40,14 @@ jobs:
           cp widget_day.xml widget_night.xml widget_rain.xml $R/drawable/
           sed -i '/^dependencies {/a\    implementation "androidx.work:work-runtime:2.9.1"' android/app/build.gradle
           sed -i 's#</application>#    <receiver android:name=".WeatherWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_widget_info" /></receiver>\n    </application>#' android/app/src/main/AndroidManifest.xml
+      - name: Use my signing key
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p ~/.android
+            echo "$KS" | base64 -d > ~/.android/debug.keystore
+          fi
       - name: Build
         working-directory: android
         run: ./gradlew assembleDebug
