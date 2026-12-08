@@ -90,6 +90,7 @@ t_hot:'حار جداً! اشرب ماءً كثيراً وابقَ في الظل 
 en:{near:'Find a city',ph:'Type a city name',nores:'No results',neterr:'Can’t reach the internet',gpsErr:'Couldn’t get your location. Turn on location, allow access and try again',me:'My location',rainp:'Chance of rain',precip:'Rain amount',gust:'Wind gusts',press:'Pressure',cloud:'Cloud cover',clear:'Clear',partly:'Partly cloudy',cloudy:'Cloudy',fog:'Fog',drizzle:'Drizzle',rain:'Rain',storm:'Thunderstorms',feels:'Feels like',wind:'Wind',hum:'Humidity',uv:'UV index',sun:'Sunrise and sunset',hours:'Next hours',days:'Next 5 days',today:'Today',kmh:'km/h',
 warn:'Heads-up from forecast data (unofficial). Check ',official:'official warnings',src:'Data: Open-Meteo. This app is not affiliated with Oman Meteorology. ',tap:'Tap the temperature to switch units',off:'Offline: showing last saved data',demo:'Offline: showing demo data',
 t_hot:'Very hot! Drink lots of water and stay in the shade 🧊',t_warm:'Warm out there. Don’t forget your sunglasses 😎',t_nice:'Lovely weather. Perfect for a walk 🚶',t_cool:'A bit chilly. Grab a jacket 🧥',t_rain:'Take an umbrella ☂️ and stay away from wadis',t_fog:'Fog! Drive slowly with your lights on 🚗',t_storm:'Thunderstorms. Best to stay indoors ⛈️'}};
+const V='__VERSION__';
 const $=id=>document.getElementById(id);
 const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let lastLoad=0,lang=ld('lang')||'ar',city=ld('city')||'muscat',unit=ld('unit')||'C',data,note='',skyKey='';
@@ -134,7 +135,7 @@ const lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max);
 $('days').innerHTML=d.time.map((x,i)=>{const a=(d.temperature_2m_min[i]-lo)/(hi-lo)*100,b=(d.temperature_2m_max[i]-d.temperature_2m_min[i])/(hi-lo)*100;
 return`<button class="r" data-d="${i}"><span>${i?new Intl.DateTimeFormat(loc,{weekday:'short'}).format(new Date(x+'T12:00')):L.today}</span><span>${cond(d.weather_code[i],1)[0]}</span><span>${cv(d.temperature_2m_min[i])}°</span><div class="bar"><i style="margin-inline-start:${a}%;width:${Math.max(b,8)}%"></i></div><span>${cv(d.temperature_2m_max[i])}°</span></button>`}).join('');
 try{const w=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.WidgetBridge;if(w){const q=CITIES[city];w.save({lat:q[0],lon:q[1],name:q[lang==='ar'?2:3],lang,unit})}}catch(e){}
-$('foot').innerHTML=(note?`📴 ${L[note]}<br>`:'')+L.src+`<a href="https://met.caa.gov.om/" target="_blank" rel="noopener">met.caa.gov.om</a>`}
+$('foot').innerHTML=(note?`📴 ${L[note]}<br>`:'')+L.src+`<a href="https://met.caa.gov.om/" target="_blank" rel="noopener">met.caa.gov.om</a>`+(V[0]==='_'?'':`<br>v${V}`)}
 let RS=[],st;const g=v=>v==null?'–':v;
 function sheet(h,b){$('sheet').classList.toggle('on',!!h);if(h){$('sh').textContent=h;$('sb').innerHTML=b}}
 const rows=a=>a.map(r=>`<div class="dr"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
