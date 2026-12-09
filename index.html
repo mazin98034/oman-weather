@@ -35,9 +35,9 @@ main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:12px 16px
 header{display:flex;gap:8px;align-items:center}
 #chips{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px}
 button{font:inherit;color:inherit;border:0;cursor:pointer;text-shadow:inherit}
-.chip,#lang{flex:none;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.2);font-size:14px}
+.chip,#lang,#about{flex:none;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.2);font-size:14px}
 .chip.on{background:#fff;color:#1b2a41;font-weight:700;text-shadow:none}
-#lang{font-weight:700;background:rgba(0,0,0,.3)}.loc{flex:1;text-align:start;background:none;font-size:22px;font-weight:700;padding:8px 4px}
+#lang{font-weight:700}#lang,#about{background:rgba(0,0,0,.3)}.loc{flex:1;text-align:start;background:none;font-size:22px;font-weight:700;padding:8px 4px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hero{text-align:center;padding:26px 0 8px;min-height:300px}
 .em{font-size:76px;line-height:1;animation:bob 4s ease-in-out infinite}
@@ -73,7 +73,7 @@ footer{margin:22px 4px 0;font-size:13px;opacity:1;line-height:1.8}footer a{color
 <div id="sky"></div>
 <svg class="mt" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V62l38-30 30 22 46-44 52 50 36-26 58 40 40-34 60 30 40-22v72z" style="fill:var(--m1)"/><path d="M0 120V92l50-24 40 18 60-36 56 40 54-26 60 34 80-30v52z" style="fill:var(--m2)"/></svg>
 <main>
-<header><button id="gps" class="loc" aria-label="GPS">📍 …</button><button id="lang" aria-label="Language">EN</button></header>
+<header><button id="gps" class="loc" aria-label="GPS">📍 …</button><button id="about" aria-label="About">ℹ️</button><button id="lang" aria-label="Language">EN</button></header>
 <section id="hero"><div class="em">⛅</div><button class="t">…</button></section>
 <div id="tip"></div><div id="warn"></div>
 <div class="panel" id="grid"></div>
@@ -84,10 +84,10 @@ footer{margin:22px 4px 0;font-size:13px;opacity:1;line-height:1.8}footer a{color
 <div id="sheet"><div class="sc"><div class="sh"><h3 id="sh"></h3><button class="x" aria-label="Close">✕</button></div><div id="sb"></div></div></div>
 <script>
 const CITIES={muscat:[23.588,58.383,'مسقط','Muscat'],salalah:[17.015,54.092,'صلالة','Salalah'],sohar:[24.347,56.709,'صحار','Sohar'],nizwa:[22.933,57.531,'نزوى','Nizwa'],sur:[22.567,59.529,'صور','Sur'],khasab:[26.18,56.25,'خصب','Khasab']};
-const T={ar:{near:'ابحث عن مدينة',ph:'اكتب اسم المدينة',nores:'لا توجد نتائج',neterr:'تعذّر الاتصال بالإنترنت',gpsErr:'تعذّر تحديد موقعك. فعّل خدمة الموقع وأذن للتطبيق ثم حاول مرة أخرى',me:'موقعي',rainp:'احتمال المطر',precip:'كمية الأمطار',gust:'هبات الرياح',press:'الضغط الجوي',cloud:'الغيوم',clear:'صحو',partly:'غائم جزئياً',cloudy:'غائم',fog:'ضباب',drizzle:'رذاذ',rain:'أمطار',storm:'عواصف رعدية',feels:'المحسوسة',wind:'الرياح',hum:'الرطوبة',uv:'الأشعة فوق البنفسجية',sun:'الشروق والغروب',hours:'الساعات القادمة',days:'الأيام الخمسة القادمة',today:'اليوم',kmh:'كم/س',
+const T={ar:{about:'عن التطبيق',appName:'طقس عُمان',dev:'المطوّر',devName:'مازن',dsrc:'بيانات الطقس',lsrc:'أسماء المدن',disc:'هذا التطبيق غير تابع للأرصاد العمانية. راجع الموقع الرسمي للتحذيرات الرسمية.',near:'ابحث عن مدينة',ph:'اكتب اسم المدينة',nores:'لا توجد نتائج',neterr:'تعذّر الاتصال بالإنترنت',gpsErr:'تعذّر تحديد موقعك. فعّل خدمة الموقع وأذن للتطبيق ثم حاول مرة أخرى',me:'موقعي',rainp:'احتمال المطر',precip:'كمية الأمطار',gust:'هبات الرياح',press:'الضغط الجوي',cloud:'الغيوم',clear:'صحو',partly:'غائم جزئياً',cloudy:'غائم',fog:'ضباب',drizzle:'رذاذ',rain:'أمطار',storm:'عواصف رعدية',feels:'المحسوسة',wind:'الرياح',hum:'الرطوبة',uv:'الأشعة فوق البنفسجية',sun:'الشروق والغروب',hours:'الساعات القادمة',days:'الأيام الخمسة القادمة',today:'اليوم',kmh:'كم/س',
 warn:'تنبيه من بيانات التنبؤ (غير رسمي). راجع ',official:'التحذيرات الرسمية',src:'البيانات: Open-Meteo. هذا التطبيق غير تابع للأرصاد العمانية. ',tap:'اضغط على الحرارة لتغيير الوحدة',off:'لا يوجد اتصال — آخر بيانات محفوظة',demo:'لا يوجد اتصال — بيانات تجريبية للعرض',
 t_hot:'حار جداً! اشرب ماءً كثيراً وابقَ في الظل 🧊',t_warm:'جو دافئ، لا تنسَ النظارة الشمسية 😎',t_nice:'طقس لطيف، وقت مثالي لنزهة 🚶',t_cool:'الجو بارد قليلاً، خذ سترة 🧥',t_rain:'خذ مظلة ☂️ وابتعد عن مجاري الأودية',t_fog:'ضباب! قُد بهدوء وشغّل الأضواء 🚗',t_storm:'عواصف رعدية، الأفضل البقاء في الداخل ⛈️'},
-en:{near:'Find a city',ph:'Type a city name',nores:'No results',neterr:'Can’t reach the internet',gpsErr:'Couldn’t get your location. Turn on location, allow access and try again',me:'My location',rainp:'Chance of rain',precip:'Rain amount',gust:'Wind gusts',press:'Pressure',cloud:'Cloud cover',clear:'Clear',partly:'Partly cloudy',cloudy:'Cloudy',fog:'Fog',drizzle:'Drizzle',rain:'Rain',storm:'Thunderstorms',feels:'Feels like',wind:'Wind',hum:'Humidity',uv:'UV index',sun:'Sunrise and sunset',hours:'Next hours',days:'Next 5 days',today:'Today',kmh:'km/h',
+en:{about:'About',appName:'Oman Weather',dev:'Developer',devName:'Mazin',dsrc:'Weather data',lsrc:'City names',disc:'Not affiliated with Oman Meteorology. Check the official site for official warnings.',near:'Find a city',ph:'Type a city name',nores:'No results',neterr:'Can’t reach the internet',gpsErr:'Couldn’t get your location. Turn on location, allow access and try again',me:'My location',rainp:'Chance of rain',precip:'Rain amount',gust:'Wind gusts',press:'Pressure',cloud:'Cloud cover',clear:'Clear',partly:'Partly cloudy',cloudy:'Cloudy',fog:'Fog',drizzle:'Drizzle',rain:'Rain',storm:'Thunderstorms',feels:'Feels like',wind:'Wind',hum:'Humidity',uv:'UV index',sun:'Sunrise and sunset',hours:'Next hours',days:'Next 5 days',today:'Today',kmh:'km/h',
 warn:'Heads-up from forecast data (unofficial). Check ',official:'official warnings',src:'Data: Open-Meteo. This app is not affiliated with Oman Meteorology. ',tap:'Tap the temperature to switch units',off:'Offline: showing last saved data',demo:'Offline: showing demo data',
 t_hot:'Very hot! Drink lots of water and stay in the shade 🧊',t_warm:'Warm out there. Don’t forget your sunglasses 😎',t_nice:'Lovely weather. Perfect for a walk 🚶',t_cool:'A bit chilly. Grab a jacket 🧥',t_rain:'Take an umbrella ☂️ and stay away from wadis',t_fog:'Fog! Drive slowly with your lights on 🚗',t_storm:'Thunderstorms. Best to stay indoors ⛈️'}};
 const V='__VERSION__';
@@ -150,12 +150,14 @@ navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude,lo
 if(auto&&city==='custom'&&c&&Math.abs(c[0]-la)<.03&&Math.abs(c[1]-lo)<.03)return;
 const nm=async l=>{try{const r=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=${l}`)).json();return r.city||r.locality||r.principalSubdivision||''}catch(e){return''}};
 const[a,b]=await Promise.all([nm('ar'),nm('en')]);pick(la,lo,a||T.ar.me,b||T.en.me)},fail,{timeout:12000,maximumAge:300000,enableHighAccuracy:false})}
+function about(){const L=T[lang],v=V[0]==='_'?'dev':'v'+V;
+sheet(L.about,`<div style="text-align:center;padding:4px 0 14px"><div style="font-size:56px;line-height:1">⛅</div><div style="font-size:22px;font-weight:700;margin-top:8px">${L.appName}</div><div style="display:inline-block;margin-top:10px;padding:5px 16px;border-radius:99px;background:rgba(255,255,255,.18);font-size:14px;font-weight:700">${v}</div></div>`+rows([[L.dev,L.devName],[L.dsrc,'Open-Meteo'],[L.lsrc,'BigDataCloud']])+`<div class="dr" style="font-size:13px;opacity:.85">${L.disc}</div>`)}
 function find(){const L=T[lang];sheet(L.near,`<input id="q" placeholder="${L.ph}" autocomplete="off"><div id="rs"></div>`);const q=$('q');q.focus();
 q.oninput=()=>{clearTimeout(st);st=setTimeout(async()=>{const v=q.value.trim();if(v.length<2){$('rs').innerHTML='';return}
 try{const r=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=7&language=${lang}&format=json`)).json();RS=r.results||[];
 $('rs').innerHTML=RS.map((x,j)=>`<button class="res" data-r="${j}">${x.name}<small>${[x.admin1,x.country].filter(Boolean).join('، ')}</small></button>`).join('')||`<div class="dr">${L.nores}</div>`}catch(e){$('rs').innerHTML=`<div class="dr">${L.neterr}</div>`}},350)}}
 document.addEventListener('click',e=>{const t=e.target;if(t.id==='sheet'||t.closest('.x'))return sheet();if(t.closest('#grid'))return detail('now');const b=t.closest('button');if(!b)return;
-if(b.dataset.h!=null)return detail('h',+b.dataset.h);if(b.dataset.d!=null)return detail('d',+b.dataset.d);if(b.id==='gps')return gps();if(b.id==='find')return find();if(b.dataset.r!=null){const x=RS[+b.dataset.r];return pick(x.latitude,x.longitude,x.name)}
+if(b.dataset.h!=null)return detail('h',+b.dataset.h);if(b.dataset.d!=null)return detail('d',+b.dataset.d);if(b.id==='gps')return gps();if(b.id==='find')return find();if(b.id==='about')return about();if(b.dataset.r!=null){const x=RS[+b.dataset.r];return pick(x.latitude,x.longitude,x.name)}
 if(b.dataset.c){city=b.dataset.c;sv('city',city);skyKey='';load()}
 else if(b.id==='lang'){lang=lang==='ar'?'en':'ar';sv('lang',lang);render()}
 else if(b.classList.contains('t')){unit=unit==='C'?'F':'C';sv('unit',unit);render()}});
