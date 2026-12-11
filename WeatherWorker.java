@@ -20,10 +20,20 @@ public class WeatherWorker extends Worker {
   @NonNull @Override public Result doWork() {
     Context c = getApplicationContext();
     SharedPreferences p = c.getSharedPreferences("ow", 0);
+    String m = p.getString("model", "best_match");
     try {
+      try { load(c, p, m); }
+      catch (Exception e) { if (m.equals("best_match")) throw e; load(c, p, "best_match"); }
+      return Result.success();
+    } catch (Exception e) {
+      return getRunAttemptCount() < 3 ? Result.retry() : Result.success();
+    }
+  }
+
+  private void load(Context c, SharedPreferences p, String model) throws Exception {
       URL u = new URL("https://api.open-meteo.com/v1/forecast?latitude=" + p.getString("lat", "23.588")
           + "&longitude=" + p.getString("lon", "58.383")
-          + "&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2");
+          + "&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2" + (model.equals("best_match") ? "" : "&models=" + model));
       HttpURLConnection h = (HttpURLConnection) u.openConnection();
       h.setConnectTimeout(10000);
       h.setReadTimeout(10000);
@@ -56,9 +66,5 @@ public class WeatherWorker extends Worker {
           .putString("upd", new SimpleDateFormat("HH:mm", Locale.US).format(new Date()))
           .apply();
       WeatherWidget.render(c);
-      return Result.success();
-    } catch (Exception e) {
-      return getRunAttemptCount() < 3 ? Result.retry() : Result.success();
-    }
   }
 }

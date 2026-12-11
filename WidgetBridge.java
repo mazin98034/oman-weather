@@ -15,12 +15,14 @@ public class WidgetBridge extends Plugin {
     SharedPreferences p = c.getSharedPreferences("ow", 0);
     String la = String.valueOf(call.getDouble("lat", 23.588));
     String lo = String.valueOf(call.getDouble("lon", 58.383));
-    boolean moved = !la.equals(p.getString("lat", "")) || !lo.equals(p.getString("lon", ""));
+    String mo = call.getString("model", "best_match");
+    boolean moved = !la.equals(p.getString("lat", "")) || !lo.equals(p.getString("lon", "")) || !mo.equals(p.getString("model", "best_match"));
     SharedPreferences.Editor e = p.edit()
         .putString("lat", la).putString("lon", lo)
         .putString("name", call.getString("name", ""))
         .putString("lang", call.getString("lang", "ar"))
-        .putString("unit", call.getString("unit", "C"));
+        .putString("unit", call.getString("unit", "C"))
+        .putString("model", mo);
     if (moved) e.remove("temp");
     e.apply();
     WeatherWidget.render(c);
