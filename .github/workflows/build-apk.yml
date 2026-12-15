@@ -69,11 +69,13 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           $BT/apksigner verify --print-certs $APK | grep "SHA-256"
           $BT/aapt dump badging $APK | grep "^package:"
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "OmanWeather-v${VERSION_NAME}.apk"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION_NAME }}
           name: Oman Weather v${{ env.VERSION_NAME }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: OmanWeather-v${{ env.VERSION_NAME }}.apk
       - name: Save new version number
         if: github.ref == 'refs/heads/main'
         run: |
