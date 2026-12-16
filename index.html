@@ -44,6 +44,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .t{font-size:104px;font-weight:200;line-height:1;background:none;display:block;margin:6px auto 0;letter-spacing:-3px}
 .t small{font-size:36px;font-weight:300;letter-spacing:0;vertical-align:top;margin-inline-start:4px}
 .c{font-size:22px;font-weight:600;margin-top:4px}.s2{opacity:1;margin-top:4px;font-size:15px}
+#tip .td{font-size:14px;opacity:.9;margin-top:6px;line-height:1.6}
 #tip{margin:14px auto 0;padding:12px 16px;border-radius:18px;background:rgba(0,0,0,.3);text-align:center;font-size:17px;line-height:1.5}
 #warn{margin-top:10px;padding:10px 14px;border-radius:14px;background:#b3261e;font-size:14px;line-height:1.5;display:none}
 #warn a{color:#fff;font-weight:700}
@@ -104,10 +105,36 @@ const hr=[],tm=[],wc=[];for(let i=0;i<48;i++){const x=new Date(d.getTime()+i*36e
 const dd=[];for(let i=0;i<5;i++)dd.push(ds(new Date(d.getTime()+i*864e5)));
 return{current:{time:hr[0],temperature_2m:tm[0],apparent_temperature:tm[0]+3,relative_humidity_2m:55,weather_code:1,wind_speed_10m:14,is_day:d.getHours()>=6&&d.getHours()<18?1:0},hourly:{time:hr,temperature_2m:tm,weather_code:wc},daily:{time:dd,weather_code:[0,1,2,63,1],temperature_2m_max:[35,36,34,30,33],temperature_2m_min:[24,25,24,22,23],sunrise:dd.map(x=>x+'T06:30'),sunset:dd.map(x=>x+'T17:35'),uv_index_max:[8,8,7,5,8]}}}
 async function load(){const[la,lo]=CITIES[city];
-const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,surface_pressure,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&timezone=auto&forecast_days=5`;
+const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,surface_pressure,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,wind_speed_10m,weather_code,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&timezone=auto&forecast_days=5`;
 try{const r=await fetch(u);if(!r.ok)throw 0;data=await r.json();sv('w_'+city,JSON.stringify(data));note=''}
 catch(e){let c=null;try{c=JSON.parse(ld('w_'+city))}catch(x){}if(c){data=c;note='off'}else{data=demo();note='demo'}}
 lastLoad=Date.now();render()}
+function advice(c,d,H,k,L){
+const A=lang==='ar',S=(x,y)=>A?x:y,t=c.temperature_2m,a=c.apparent_temperature!=null?c.apparent_temperature:t,w=c.wind_speed_10m||0,h=c.relative_humidity_2m,day=!!c.is_day;
+const hk=(c.time||'').slice(0,13)+':00',i=H&&H.time?H.time.indexOf(hk):-1;
+const uv=i>=0&&H.uv_index&&H.uv_index[i]!=null?H.uv_index[i]:null,pr=i>=0&&H.precipitation_probability&&H.precipitation_probability[i]!=null?H.precipitation_probability[i]:null;
+const wet=['rain','drizzle','storm'].includes(k),okOut=w<30&&!(uv!=null&&uv>=8);let b;
+if(a>=50)b=[S('🔥 حرارة شديدة الخطورة. تجنّب الخروج وابقَ في مكان مكيّف','🔥 Dangerous heat. Avoid going out and stay somewhere cool'),S('حرارة شديدة','dangerous heat')];
+else if(a>=45)b=[S('🥵 حار جداً ومُجهد. قلّل التعرّض للشمس واشرب ماءً بانتظام','🥵 Very hot and exhausting. Limit sun exposure and drink water regularly'),S('حار جداً','very hot')];
+else if(a>=40)b=[day?S('☀️ حار. الأفضل الخروج صباحاً باكراً أو بعد الغروب','☀️ Hot. Best to go out early morning or after sunset'):S('🌙 ليل حار. اشرب ماءً وابقَ في مكان مهوّى','🌙 Hot night. Drink water and stay somewhere ventilated'),S('حار','hot')];
+else if(a>=35)b=[day?S('🌤️ حار نوعاً ما. ابقَ في الظل واشرب الماء بانتظام','🌤️ Fairly hot. Stay in the shade and drink water regularly'):S('🌙 ليل دافئ إلى حار','🌙 A warm to hot night'),S('حار نوعاً ما','fairly hot')];
+else if(a>=30)b=[day?S('🙂 جو دافئ. مقبول للخروج في الظل','🙂 Warm. Fine to be out in the shade'):S('🌙 ليل دافئ ولطيف','🌙 A warm, pleasant night'),S('دافئ','warm')];
+else if(a>=24)b=[okOut?(day?S('😊 طقس لطيف ومناسب للنزهة','😊 Pleasant weather, great for a walk'):S('🌙 ليل لطيف ومناسب للخروج','🌙 A pleasant night, good for going out')):S('😊 جو لطيف','😊 Pleasant temperature'),S('لطيف','pleasant')];
+else if(a>=18)b=[okOut?(day?S('😌 طقس معتدل ومنعش، مناسب للنزهة','😌 Mild and refreshing, good for a walk'):S('🌙 ليل معتدل ومنعش','🌙 A mild, refreshing night')):S('😌 جو معتدل ومنعش','😌 Mild and refreshing'),S('معتدل','mild')];
+else if(a>=12)b=[S('🧥 الجو بارد. يُنصح بسترة','🧥 Chilly. A jacket is recommended'),S('بارد','chilly')];
+else b=[S('🥶 بارد جداً. البس ملابس ثقيلة','🥶 Very cold. Wear heavy clothes'),S('بارد جداً','very cold')];
+let head=b[0];
+if(k==='storm')head=S('⛈️ عواصف رعدية. الأفضل البقاء في الداخل وتجنّب الأودية','⛈️ Thunderstorms. Best to stay indoors and avoid wadis');
+else if(k==='rain')head=S('🌧️ أمطار. خذ مظلة وابتعد عن مجاري الأودية','🌧️ Rain. Take an umbrella and stay away from wadis');
+else if(k==='drizzle')head=S('🌦️ رذاذ خفيف. خذ مظلة صغيرة أو سترة خفيفة','🌦️ Light drizzle. Bring a small umbrella or a light jacket');
+else if(k==='fog')head=S('🌫️ ضباب. قُد بهدوء وشغّل الأضواء','🌫️ Fog. Drive slowly with your lights on');
+const det=[];if(head!==b[0])det.push('🌡️ '+b[1]);
+if(day&&uv!=null&&uv>=3){const n=Math.round(uv),nm=uv>=11?S('شديدة','extreme'):uv>=8?S('عالية جداً','very high'):uv>=6?S('عالية','high'):S('متوسطة','moderate');det.push(S('🕶️ الأشعة فوق البنفسجية '+nm+' ('+n+')','🕶️ UV '+nm+' ('+n+')')+(uv>=6?S(' — استخدم واقي الشمس',' — use sunscreen'):''))}
+if(w>=12){let s=w>=50?S('🌪️ رياح شديدة','🌪️ Very strong wind'):w>=39?S('💨 رياح قوية','💨 Strong wind'):w>=29?S('💨 رياح نشطة','💨 Brisk wind'):w>=20?S('🍃 نسيم معتدل','🍃 Moderate breeze'):S('🍃 نسيم خفيف','🍃 Light breeze');
+s+=' ('+Math.round(w)+' '+L.kmh+')';if(w>=35&&h!=null&&h<45&&!wet)s+=S('، وقد تثير الغبار',', may kick up dust');det.push(s)}
+if(h!=null){if(h>=70&&a>=32)det.push(S('💧 رطوبة عالية والجو خانق','💧 High humidity, muggy'));else if(h>=85)det.push(S('💧 رطوبة عالية جداً','💧 Very high humidity'));else if(h<=25)det.push(S('🏜️ هواء جاف، اشرب ماءً','🏜️ Dry air, drink water'))}
+if(pr!=null&&pr>=40&&!wet)det.push(S('☔ احتمال مطر '+pr+'%','☔ '+pr+'% chance of rain'));
+return '<div>'+head+'</div>'+(det.length?'<div class="td">'+det.join(' · ')+'</div>':'')}
 function sky(kind,k,c,d){if(skyKey===kind+k)return;skyKey=kind+k;const s=$('sky');let h='';
 const m=mins(c.time),sr=mins(d.sunrise[0]),ss=mins(d.sunset[0]);let p,day=!!c.is_day;
 if(day)p=Math.min(1,Math.max(0,(m-sr)/(ss-sr)));else{const since=m>=ss?m-ss:m+1440-ss;p=Math.min(1,since/(1440-ss+sr))}
@@ -125,7 +152,7 @@ document.body.dataset.sky=kind;sky(kind,k,c,d);
 $('gps').textContent='📍 '+CITIES[city][lang==='ar'?2:3];
 $('hero').innerHTML=`<div class="em">${em}</div><button class="t" aria-label="${L.tap}">${cv(t)}<small>°${unit}</small></button><div class="c">${L[k]}</div><div class="s2">${L.feels} ${cv(c.apparent_temperature)}° · ↑${cv(d.temperature_2m_max[0])}° ↓${cv(d.temperature_2m_min[0])}°</div>`;
 const tk=k==='storm'?'storm':(k==='rain'||k==='drizzle')?'rain':k==='fog'?'fog':t>=40?'hot':t>=32?'warm':t<20?'cool':'nice';
-$('tip').textContent=L['t_'+tk];
+$('tip').innerHTML=advice(c,d,data.hourly,k,L);
 const w=$('warn');if(['storm','rain','fog'].includes(k)){w.style.display='block';w.innerHTML=`⚠️ ${L.warn}<a href="https://met.caa.gov.om/" target="_blank" rel="noopener">${L.official}</a>`}else w.style.display='none';
 $('grid').innerHTML=`<div><span>💨 ${L.wind}</span>${Math.round(c.wind_speed_10m)} ${L.kmh}</div><div><span>💧 ${L.hum}</span>${c.relative_humidity_2m}%</div><div><span>🕶️ ${L.uv}</span>${Math.round(d.uv_index_max[0])}</div><div><span>🌅 ${L.sun}</span>${d.sunrise[0].slice(11)} / ${d.sunset[0].slice(11)}</div>`;
 $('h1').textContent=L.hours;$('h2').textContent=L.days;
